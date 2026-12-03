@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # WanderLust 🌍
 
 A full-stack Airbnb-inspired web application built using Node.js, Express.js, MongoDB, and EJS — allowing users to browse, create, edit, and delete travel listings.
@@ -241,3 +242,7 @@ node test-search.js
 ## 📄 License
 
 This project is built for learning and educational purposes.
+=======
+# WanderLust-Project-Using-MERN-Stack
+Airbnb-style listings app with smart search, category filters, reviews and maps. Node.js, Express, MongoDB, EJS.
+>>>>>>> 4f4860139c562b963856d7f88a1bb5f95fd38ba7
