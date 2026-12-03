@@ -1,0 +1,130 @@
+<% layout("/layouts/boilerplate")%>
+
+<% 
+    const hasFilters = !!(search || category);
+    // Build a URL that keeps the current search text while switching category.
+    const categoryHref = (name) => {
+        const params = new URLSearchParams();
+        if (search) params.set("search", search);
+        if (name) params.set("category", name);
+        const qs = params.toString();
+        return "/listings" + (qs ? "?" + qs : "");
+    };
+%>
+
+<div id="filters">
+    <div class="category-scroll" id="categoryScroll" role="navigation" aria-label="Listing categories">
+        <a href="<%= categoryHref("") %>" class="filter <%= !category ? 'active' : '' %>" <%= !category ? 'aria-current=page' : '' %>>
+            <div><i class="fa-solid fa-border-all"></i></div>
+            <p>All Listings</p>
+        </a>
+        <% for(let cat of categories){ %>
+            <a href="<%= categoryHref(cat.name) %>" class="filter <%= category === cat.name ? 'active' : '' %>" <%= category === cat.name ? 'aria-current=page' : '' %>>
+                <div><i class="<%= cat.icon %>"></i></div>
+                <p><%= cat.name %></p>
+            </a>
+        <% } %>
+    </div>
+    <div class="tax-toggle">
+        <div class="form-check-reverse form-switch">
+            <input
+                class="form-check-input"
+                type="checkbox"
+                id="flexSwitchCheckDefault"
+                role="switch"
+            >
+            <label
+                class="form-check-label"
+                for="flexSwitchCheckDefault"
+            >
+                Display total after taxes
+            </label>
+        </div>
+    </div>
+</div>
+
+<% if(invalidCategory) { %>
+    <div class="alert alert-warning mt-3 mb-0">That category doesn't exist, so all listings are shown.</div>
+<% } %>
+
+<% if(hasFilters) { %>
+    <div class="results-summary mt-3">
+        <span>
+            <b><%= allListings.length %></b> <%= allListings.length === 1 ? "stay" : "stays" %> found
+            <% if(search) { %> for <b>&ldquo;<%= search %>&rdquo;</b><% } %>
+            <% if(category) { %> in <b><%= category %></b><% } %>
+        </span>
+        <a href="/listings" class="btn btn-sm btn-outline-dark rounded-pill">
+            <i class="fa-solid fa-xmark"></i> Clear all
+        </a>
+    </div>
+<% } %>
+
+<% if(allListings.length === 0) { %>
+    <div class="no-results text-center">
+        <i class="fa-regular fa-face-frown"></i>
+        <% if(hasFilters) { %>
+            <h4>No results found</h4>
+            <p class="text-muted">
+                We couldn't find any stays
+                <% if(search) { %> matching &ldquo;<%= search %>&rdquo;<% } %>
+                <% if(category) { %> in the <b><%= category %></b> category<% } %>.
+                Try a different spelling, another location, or remove a filter.
+            </p>
+            <div class="d-flex gap-2 justify-content-center flex-wrap">
+                <% if(search && category) { %>
+                    <a href="<%= "/listings?category=" + encodeURIComponent(category) %>" class="btn btn-outline-dark rounded-pill">Search all of <%= category %></a>
+                <% } %>
+                <a href="/listings" class="btn add-btn text-white rounded-pill">View all listings</a>
+            </div>
+        <% } else { %>
+            <h4>No listings yet</h4>
+            <p class="text-muted">Be the first to <a href="/listings/new">add a listing</a>.</p>
+        <% } %>
+    </div>
+<% } else { %>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xxl-4 g-4 mt-0 listing-grid">
+        <% for(let listing of allListings){ %>
+            <div class="col">
+                <a href="/listings/<%= listing._id %>" class="listing-link">
+                    <div class="card listing-card">
+                        <div class="listing-img-wrap">
+                            <img
+                                src="<%= listing.image && listing.image.url ? listing.image.url : '' %>"
+                                class="card-img-top"
+                                alt="<%= listing.title %>"
+                                loading="lazy"
+                            />
+                            <span class="category-badge"><%= listing.category || "Trending" %></span>
+                        </div>
+                        <div class="card-body">
+                            <p class="card-text">
+                                <b class="listing-title"><%= listing.title %></b>
+                                <span class="listing-place"><i class="fa-solid fa-location-dot"></i> <%= [listing.location, listing.country].filter(Boolean).join(", ") %></span>
+                                <span class="listing-price">
+                                    &#8377; <%= (listing.price || 0).toLocaleString("en-IN") %> / night
+                                    <i class="tax-info">&nbsp;&nbsp; +18% GST</i>
+                                </span>
+                            </p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        <% } %>
+    </div>
+<% } %>
+
+<script>
+    // Tax toggle (existing behaviour, unchanged)
+    let taxSwitch = document.getElementById("flexSwitchCheckDefault");
+    taxSwitch.addEventListener("click",()=>{
+        let taxInfo = document.getElementsByClassName("tax-info");
+        for(let info of taxInfo){
+            if(info.style.display != "inline"){
+                info.style.display = "inline"
+            }else{
+                info.style.display = "none"
+            }
+        }
+    })
+</script>

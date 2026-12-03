@@ -1,0 +1,56 @@
+<% 
+  const navSearch   = typeof search   !== "undefined" ? search   : "";
+  const navCategory = typeof category !== "undefined" ? category : "";
+  // "Clear" keeps the selected category but removes the search text.
+  const clearHref = navCategory ? "/listings?category=" + encodeURIComponent(navCategory) : "/listings";
+%>
+<nav class="navbar navbar-expand-md bg-body-light border-bottom sticky-top">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="/listings" aria-label="WanderLust home"><i class="fa-regular fa-compass"></i></a>
+
+    <!-- Search bar: stays visible on every screen size (full-width row on mobile) -->
+    <form class="search-form order-3 order-md-0" action="/listings" method="GET" role="search">
+      <% if(navCategory) { %>
+        <input type="hidden" name="category" value="<%= navCategory %>">
+      <% } %>
+      <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass search-icon" aria-hidden="true"></i>
+        <input
+          class="form-control search-input"
+          type="search"
+          name="search"
+          value="<%= navSearch %>"
+          maxlength="100"
+          placeholder="Search destinations, titles, countries..."
+          aria-label="Search listings"
+          autocomplete="off"
+        >
+        <% if(navSearch) { %>
+          <a class="search-clear" href="<%= clearHref %>" title="Clear search" aria-label="Clear search">
+            <i class="fa-solid fa-xmark"></i>
+          </a>
+        <% } %>
+        <button class="btn search-btn" type="submit" aria-label="Search">
+          <i class="fa-solid fa-magnifying-glass"></i><span class="d-none d-lg-inline">Search</span>
+        </button>
+      </div>
+    </form>
+
+    <button class="navbar-toggler ms-auto ms-md-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse flex-grow-0" id="navbarNavAltMarkup">
+      <div class="navbar-nav">
+        <a class="nav-link" href="/listings">Explore</a>
+        <a class="nav-link" href="/listings/new">Airbnb your home</a>
+        <% if(!currUser) { %> 
+            <a class="nav-link"  href="/signup"><b>Sign up</b></a>
+            <a class="nav-link" href="/login"><b>Log in</b></a>
+        <% } %>
+        <% if(currUser) { %>
+            <a class="nav-link" href="/logout"><b>Log out</b></a>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</nav>
